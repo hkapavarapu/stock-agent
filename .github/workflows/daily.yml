@@ -1,0 +1,61 @@
+name: Daily Stock Report
+
+on:
+  schedule:
+    - cron: '30 11 * * 1-5'   # 07:30 ET ≈ 11:30 UTC (standard time); adjust for DST handled in script
+  workflow_dispatch:           # Allow manual trigger
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Check trading day
+        id: check_day
+        run: |
+          python - <<'EOF'
+          from stock_agent.utils.calendar import is_trading_day
+          from datetime import date
+          import os
+          today = date.today()
+          is_td = is_trading_day(today)
+          print(f"Today {today} is trading day: {is_td}")
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"is_trading_day={'true' if is_td else 'false'}\n")
+          EOF
+
+      - name: Run stock agent
+        if: steps.check_day.outputs.is_trading_day == 'true'
+        run: python -m stock_agent.run
+        env:
+          POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check_day.outputs.is_trading_day == 'true'
+        with:
+          name: report-${{ github.run_id }}
+          path: reports/
+
+      - name: Commit report
+        if: steps.check_day.outputs.is_trading_day == 'true'
+        run: |
+          git config user.name "stock-agent"
+          git config user.email "agent@local"
+          git add reports/ data/raw/ || true
+          git commit -m "Daily report $(date -u +%Y-%m-%d)" || echo "Nothing to commit"
+          git push || echo "Push failed (expected on forks)"

@@ -1,0 +1,75 @@
+# Daily Market Brief — {{ date }}
+
+**Regime:** {{ regime }} | **VIX:** {{ vix }} | **SPY 5d:** {{ spy_5d }}%
+**Summary:** {{ one_liner }}
+
+---
+
+## Macro Snapshot
+
+| Indicator | Value | 5d Change |
+|-----------|-------|-----------|
+| VIX | {{ vix }} | — |
+| SPY | — | {{ spy_5d }}% |
+| QQQ | — | {{ qqq_5d }}% |
+| TLT (10Y Rates) | — | {{ tlt_5d }}% |
+| UUP (DXY Proxy) | — | {{ uup_5d }}% |
+
+**Top Sectors (5d):** {{ top_sectors }}
+**Bottom Sectors (5d):** {{ bottom_sectors }}
+
+---
+
+## Top Stock Picks
+{% for p in stock_picks %}
+### {{ loop.index }}. {{ p.ticker }} — {{ p.name }} ({{ p.sector }})
+
+- **Score:** {{ p.score }}/100
+- **Last Close:** ${{ p.last_close }}
+- **Entry Zone:** ${{ p.entry_low }} – ${{ p.entry_high }}
+- **Stop-Loss:** ${{ p.stop }} | **Target:** ${{ p.target }} | **R/R:** {{ p.rr }}
+- **Hold:** 3–10 trading days
+- **Position Hint:** {{ p.position_hint }} shares per $1 portfolio (1% risk)
+- **Why:** {{ p.rationale }}
+
+{% endfor %}
+---
+
+## Top ETF Picks
+{% for p in etf_picks %}
+### {{ loop.index }}. {{ p.ticker }} — {{ p.name }}
+
+- **Score:** {{ p.score }}/100
+- **Last Close:** ${{ p.last_close }}
+- **Entry Zone:** ${{ p.entry_low }} – ${{ p.entry_high }} | **Stop:** ${{ p.stop }} | **Target:** ${{ p.target }}
+- **Why:** {{ p.rationale }}
+
+{% endfor %}
+---
+
+## Watchlist
+
+| # | Ticker | Score | 5d % | RSI | Note |
+|---|--------|-------|------|-----|------|
+{% for w in watchlist %}| {{ loop.index }} | {{ w.ticker }} | {{ w.score }} | {{ w.mom_5d_pct }} | {{ w.rsi }} | {{ w.note }} |
+{% endfor %}
+
+---
+
+## Earnings This Week
+
+{% if earnings_table %}
+{{ earnings_table }}
+{% else %}
+_No earnings announcements found for picks/watchlist in the next 7 days._
+{% endif %}
+
+---
+
+## Risk Notes
+
+{{ risk_notes }}
+
+---
+
+{{ disclaimer }}

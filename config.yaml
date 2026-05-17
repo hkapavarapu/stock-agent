@@ -1,0 +1,87 @@
+run:
+  timezone: America/New_York
+  run_time: "07:30"
+  skip_holidays: true
+
+universe:
+  include_sp500: true
+  include_nasdaq100: true
+  include_russell1000: false
+  min_price: 5.0
+  min_avg_dollar_volume: 20000000
+
+etfs:
+  # Sector SPDRs
+  - XLK
+  - XLF
+  - XLE
+  - XLV
+  - XLI
+  - XLY
+  - XLP
+  - XLU
+  - XLB
+  - XLRE
+  - XLC
+  # Broad market
+  - SPY
+  - QQQ
+  - IWM
+  - DIA
+  - VTI
+  # Thematic
+  - SMH
+  - SOXX
+  - ARKK
+  - ICLN
+  - IBB
+  - XBI
+  - KWEB
+  - JETS
+  - XRT
+  # Fixed income
+  - TLT
+  - IEF
+  - HYG
+  - LQD
+  # Volatility / inverse
+  - UVXY
+  - SQQQ
+  - SH
+  # Commodities
+  - GLD
+  - SLV
+  - USO
+  - UNG
+
+weights:
+  mom_5d: 0.18
+  mom_20d: 0.12
+  rs_spy: 0.15
+  rsi_14: 0.10
+  macd_cross: 0.10
+  vol_surge: 0.08
+  breakout_52w: 0.08
+  news_sentiment: 0.07
+  earnings_flag: 0.05
+  sector_strength: 0.07
+
+risk:
+  atr_period: 14
+  stop_multiplier: 1.5
+  target_multiplier: 2.5
+  entry_atr_half: 0.5
+  portfolio_risk_per_trade: 0.01
+
+output:
+  reports_dir: ./reports
+  data_dir: ./data
+  logs_dir: ./logs
+  top_n_stocks: 5
+  top_n_etfs: 3
+  watchlist_n: 10
+
+cache:
+  universe_ttl_days: 7
+  fundamentals_ttl_days: 7
+  prices_lookback_days: 365
