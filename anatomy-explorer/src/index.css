@@ -1,0 +1,439 @@
+/*
+ * Pure white, type-led, no decoration that content has not earned.
+ * One accent colour, doing one job: marking what is active.
+ */
+
+:root {
+  --white: #ffffff;
+  --ink: #14110e;
+  --ink-soft: #443c35;
+  --muted: #756b62;
+  --faint: #a49a90;
+  --hairline: #e8e3dc;
+  --accent: #b0132c;
+
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
+  --sans: "Inter", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- *
+ * Layout
+ * ---------------------------------------------------------------- */
+
+.app {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.masthead {
+  position: absolute;
+  top: 34px;
+  left: 40px;
+  max-width: 27ch;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.masthead p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- *
+ * Organ rail — the keyboard path into every organ
+ * ---------------------------------------------------------------- */
+
+.organ-list {
+  position: absolute;
+  top: 178px;
+  left: 40px;
+  z-index: 3;
+  max-height: calc(100% - 262px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.rail-heading {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.organ-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.organ-list li + li { margin-top: 1px; }
+
+.organ-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 3px 0;
+  font-size: 14px;
+  color: var(--muted);
+  transition: color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.organ-button:hover,
+.organ-button[data-active] {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+.organ-button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- *
+ * Hover label over the 3D scene
+ * ---------------------------------------------------------------- */
+
+.organ-label {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.86);
+  padding: 2px 7px;
+  border-radius: 2px;
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- *
+ * Hints and controls
+ * ---------------------------------------------------------------- */
+
+.hint-bar {
+  position: absolute;
+  left: 40px;
+  bottom: 30px;
+  z-index: 3;
+  max-width: 46ch;
+  pointer-events: none;
+}
+
+.hints {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--faint);
+}
+
+.hints kbd {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin: 0 1px;
+}
+
+.controls {
+  position: absolute;
+  right: 40px;
+  bottom: 30px;
+  z-index: 3;
+  display: flex;
+  gap: 20px;
+}
+
+.control {
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: color 200ms var(--ease);
+}
+
+.control:hover:not(:disabled) { color: var(--ink); }
+
+/* The panel would otherwise sit on top of the controls. */
+.app[data-panel] .controls {
+  right: calc(min(430px, 100vw) + 36px);
+}
+.control:disabled { color: #cfc7bf; cursor: default; }
+
+/* ---------------------------------------------------------------- *
+ * Detail panel
+ * ---------------------------------------------------------------- */
+
+.panel-region {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.panel-region[data-open] { pointer-events: auto; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(430px, 100vw);
+  height: 100%;
+  background: var(--white);
+  box-shadow: -1px 0 0 var(--hairline), -24px 0 48px -32px rgba(20, 17, 14, 0.28);
+  animation: panel-in 340ms var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 34px 40px 28px;
+}
+
+.panel-close {
+  float: right;
+  margin: 2px 0 0 16px;
+  font-size: 12px;
+  color: var(--faint);
+  transition: color 200ms var(--ease);
+}
+
+.panel-close:hover { color: var(--ink); }
+
+.panel-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.panel-title {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+
+.panel-title:focus { outline: none; }
+.panel-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.panel-summary {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.panel-section {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+
+.panel-section h3 {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.panel-section p {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.panel-section p:last-child { margin-bottom: 0; }
+
+.panel-lede {
+  font-family: var(--sans) !important;
+  font-size: 13px !important;
+  color: var(--muted) !important;
+  margin-bottom: 12px !important;
+}
+
+.panel-defs { margin: 0; }
+
+.panel-defs > div + div { margin-top: 16px; }
+
+.panel-defs dt {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.panel-defs dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.panel-note {
+  margin-top: 20px !important;
+  padding-left: 14px;
+  border-left: 2px solid var(--hairline);
+  font-size: 14px !important;
+  color: var(--muted) !important;
+}
+
+.panel-list, .panel-signs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.panel-list li { margin-bottom: 14px; }
+.panel-list li:last-child { margin-bottom: 0; }
+
+.panel-term {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.panel-desc {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.panel-signs li {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 9px;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.panel-signs li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 11px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.panel-disclaimer {
+  flex: none;
+  margin: 0;
+  padding: 16px 40px 20px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--faint);
+  background: var(--white);
+}
+
+/* ---------------------------------------------------------------- *
+ * Narrow viewports
+ * ---------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .masthead { top: 20px; left: 20px; }
+  .organ-list { top: 116px; left: 20px; max-height: calc(100% - 210px); }
+  .hint-bar { left: 20px; bottom: 20px; max-width: 60vw; }
+  .controls { right: 20px; bottom: 20px; gap: 14px; flex-direction: column; align-items: flex-end; }
+  .app[data-panel] .controls,
+  .app[data-panel] .hint-bar { display: none; }
+  .panel { width: 100vw; }
+  .panel-scroll { padding: 28px 24px 24px; }
+  .panel-disclaimer { padding: 14px 24px 18px; }
+}
+
+/* ---------------------------------------------------------------- *
+ * Reduced motion — instant, not slower
+ * ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .organ-button:hover, .organ-button[data-active] { transform: none; }
+}
