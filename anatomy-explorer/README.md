@@ -21,9 +21,15 @@ npm run dev
 | `npm run lint` | oxlint |
 | `npm run acceptance` | Drive the built app in a browser and check the brief's acceptance criteria |
 
-`npm run acceptance` needs a server already running. Build, preview, then run it
-in a second terminal. Point it elsewhere with `ACCEPTANCE_URL`, and set
-`CHROMIUM_PATH` if Playwright's bundled browser is not where it expects.
+`npm run acceptance` needs a server already running. Build, preview, then run
+it in a second terminal. It drives a real browser, so run `npx playwright
+install chromium` once first, or set `CHROMIUM_PATH` to an existing Chromium
+binary. Point it at a different server with `ACCEPTANCE_URL`.
+
+It renders through SwiftShader so the run is headless-safe and reproducible.
+That makes the frame rate low, which is why its timing checks measure elapsed
+time rather than counting frames, and why the reported draw-call and triangle
+figures are the meaningful performance numbers rather than its frame rate.
 
 ## Interactions
 
