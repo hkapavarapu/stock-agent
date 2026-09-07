@@ -8,6 +8,23 @@ Built to the brief in the repository root, and to the standing UI reference at
 
 ## Running it
 
+The quickest way is the launcher, which installs dependencies on first run,
+starts the local server and opens the site in your browser. Close the window
+it opens to stop the server.
+
+| Your machine | Double-click |
+|---|---|
+| Windows | `start.bat` |
+| macOS | `start.command` |
+| Linux | `start.command`, or run `./start.command` in a terminal |
+
+They need Node.js 20 or newer. If it is missing they say so and open the
+download page rather than failing with a stack trace. They also pick the first
+free port from 5173 upward, so a second project already using 5173 will not
+stop them.
+
+Or do it by hand:
+
 ```bash
 npm install
 npm run dev

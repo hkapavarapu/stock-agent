@@ -1,0 +1,7 @@
+# Batch files must keep CRLF endings. cmd.exe mis-parses multi-line blocks
+# when a .bat file has bare LF line endings, so never normalise these.
+*.bat text eol=crlf
+
+# The shell launcher must keep LF, including on Windows checkouts.
+*.command text eol=lf
+*.sh      text eol=lf
